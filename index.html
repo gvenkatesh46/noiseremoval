@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Image Disturbance Removal</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 40px; }
+    .container { width: 60%; margin: auto; }
+    input[type=file] { margin: 20px; }
+    select, button { padding: 10px 20px; margin: 10px; border-radius: 5px; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    img { margin-top: 20px; max-width: 100%; border: 1px solid #ddd; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🖼️ Image Disturbance Removal</h1>
+    <p>Upload an image and choose a method to clean it</p>
+
+    <form id="uploadForm" enctype="multipart/form-data" method="post">
+      <input type="file" name="file" accept="image/*" required>
+      <br>
+      <label for="method">Choose a filter:</label>
+      <select name="method" id="method">
+        <option value="nlm">Non-Local Means (Best for noise)</option>
+        <option value="gaussian">Gaussian Blur</option>
+        <option value="median">Median Filter</option>
+        <option value="bilateral">Bilateral Filter</option>
+      </select>
+      <br>
+      <button type="submit">Upload & Clean</button>
+    </form>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const res = await fetch("/upload", { method: "POST", body: formData });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      document.getElementById("result").innerHTML =
+        `<h3>✅ Cleaned Image</h3>
+         <img src="${url}">
+         <br><a href="${url}" download="cleaned.png">⬇️ Download</a>`;
+    };
+  </script>
+</body>
+</html>
